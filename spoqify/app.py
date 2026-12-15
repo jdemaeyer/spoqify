@@ -41,7 +41,11 @@ async def startup():
     # Disable some third-party noise
     logging.getLogger('asyncio').setLevel(logging.WARNING)
     logging.getLogger('urllib3').setLevel(logging.WARNING)
-    app.session = aiohttp.ClientSession(raise_for_status=True)
+    app.session = aiohttp.ClientSession(
+        raise_for_status=True,
+        # Spotify cuts off zstd response bodies at 65535 bytes
+        headers={'Accept-Encoding': 'gzip, deflate, br'},
+    )
     app.tasks = {}
     app.recent_reqs = RecentCounter()
     app.rejected_urls = {}
